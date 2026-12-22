@@ -1633,6 +1633,14 @@ class Test(unittest.TestCase):
         test_nml = f90nml.read('types.nml')
         self.assert_write(test_nml, 'types_sorted.nml', sort=True)
 
+    def test_string_backslash_quote(self):
+        strings = ['C:\\data\\', "it's\\'", 'say \\"hi\\"', 'a\\b']
+        for string in strings:
+            out = StringIO()
+            f90nml.write({'g': {'s': string, 'z': 1}}, out)
+            test_nml = f90nml.reads(out.getvalue())
+            self.assertEqual(test_nml, {'g': {'s': string, 'z': 1}})
+
     def test_extern_cmt(self):
         test_nml = f90nml.read('extern_cmt.nml')
         self.assertEqual(self.extern_cmt_nml, test_nml)

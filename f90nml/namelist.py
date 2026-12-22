@@ -13,6 +13,7 @@ import itertools
 import numbers
 import os
 import platform
+import re
 try:
     from StringIO import StringIO   # Python 2.x
 except ImportError:
@@ -1172,13 +1173,14 @@ class Namelist(OrderedDict):
 
     def _f90str(self, value):
         """Return a Fortran 90 representation of a string."""
-        # Replace Python quote escape sequence with Fortran
-        result = repr(str(value)).replace("\\'", "''").replace('\\"', '""')
-
-        # Un-escape the Python backslash escape sequence
-        result = result.replace('\\\\', '\\')
-
-        return result
+        # Replace Python quote escape sequence with Fortran, and un-escape the
+        # Python backslash escape sequence.  This must be a single pass, since
+        # an escaped backslash may be followed by a quote.
+        return re.sub(
+            r"\\([\\'])",
+            lambda m: "''" if m.group(1) == "'" else '\\',
+            repr(str(value))
+        )
 
 
 class Cogroup(list):
